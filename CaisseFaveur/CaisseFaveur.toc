@@ -1,0 +1,7 @@
+## Interface: 16001
+## Title: Caisse Faveur
+## Notes: Shows how much Trader's Favor a Waylaid Crate gives.
+## Notes-frFR: Affiche la Faveur marchande que rapporte une Caisse détournée.
+## Version: 0.1.0
+
+Core.lua
