@@ -504,6 +504,8 @@ events:SetScript("OnEvent", function(self, event, addon)
         if db.hideDone == nil then db.hideDone = true end
         if db.autoOpen == nil then db.autoOpen = true end
         if db.hideHigh == nil then db.hideHigh = true end
+        -- Folded by default: the window opens with every AH visit, so it starts as the small icon.
+        if db.collapsed == nil then db.collapsed = true end
         local api = Auctionator and Auctionator.API and Auctionator.API.v1
         if api and api.RegisterForDBUpdate then pcall(api.RegisterForDBUpdate, ADDON, ScheduleRefresh) end
         self:UnregisterEvent("ADDON_LOADED")
