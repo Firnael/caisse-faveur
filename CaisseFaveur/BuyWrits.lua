@@ -16,6 +16,7 @@ local L = {
     rank = "Rang : %s",
     hideDone = "Masquer faites aujourd'hui",
     hideHigh = "Masquer zones trop hautes",
+    hideOwned = "Masquer en sac",
     zoneUnknown = "remise inconnue",
     zoneFilter = "Zone :",
     price = "Prix",
@@ -72,6 +73,12 @@ local function writName(writID)
     return name:match("^[^:]+:%s*(.+)$") or name
 end
 
+-- Whether a copy of the writ is already in the bags (the bank doesn't count).
+local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+local function inBags(writID)
+    return (GetCount(writID) or 0) > 0
+end
+
 -- Writs for sale, filtered and sorted. Writs whose wanted item has no price go last.
 local function buildList()
     local list = {}
@@ -83,6 +90,7 @@ local function buildList()
         -- Too high: a zone whose quests would show red (5+ levels above you). Unknown turn-ins stay.
         local tooHigh = minLevel and minLevel >= UnitLevel("player") + 5
         if writPrice and (not db.rank or db.rank == rank) and not (done and db.hideDone)
+            and not (db.hideOwned and inBags(writID))
             -- A zone typed in the box is shown even if it's too high: that's a trip being planned.
             and not (tooHigh and db.hideHigh and zoneFilter == "") and matchesZone(writID, zone) then
             local e = { writID = writID, rank = rank, rep = rep, writPrice = writPrice, done = done,
@@ -274,6 +282,18 @@ hideHigh:SetScript("OnClick", function(self)
     Refresh()
 end)
 
+local hideOwned = CreateFrame("CheckButton", nil, body, "UICheckButtonTemplate")
+hideOwned:SetSize(24, 24)
+hideOwned:SetPoint("LEFT", hideHighText, "RIGHT", 16, 0)
+local hideOwnedText = hideOwned:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+hideOwnedText:SetPoint("LEFT", hideOwned, "RIGHT", 2, 0)
+hideOwnedText:SetText(L.hideOwned)
+hideOwned:SetScript("OnClick", function(self)
+    db.hideOwned = self:GetChecked() and true or false
+    offset = 0
+    Refresh()
+end)
+
 -- Column headers: clicking Prix or Rép/po sorts by it.
 local REP_X, PRICE_X = -8, -70
 local function header(text, x, sortKey)
@@ -395,6 +415,7 @@ function Refresh()
     rankButton:SetText(db.rank and L.rank:format(RANK_NAMES[db.rank]) or L.rankAll)
     hideDone:SetChecked(db.hideDone)
     hideHigh:SetChecked(db.hideHigh)
+    hideOwned:SetChecked(db.hideOwned)
     for _, h in ipairs(headers) do
         local active = (db.sort or "rep") == h.sortKey
         h.text:SetTextColor(active and 1 or 0.6, active and 0.82 or 0.6, active and 0 or 0.6)
@@ -462,11 +483,13 @@ end
 frame:SetScript("OnEvent", ScheduleRefresh)
 frame:SetScript("OnShow", function(self)
     self:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+    self:RegisterEvent("BAG_UPDATE_DELAYED")
     ApplyCollapsed()
     Refresh()
 end)
 frame:SetScript("OnHide", function(self)
     self:UnregisterEvent("GET_ITEM_INFO_RECEIVED")
+    self:UnregisterEvent("BAG_UPDATE_DELAYED")
 end)
 
 local function Place()
@@ -504,6 +527,7 @@ events:SetScript("OnEvent", function(self, event, addon)
         if db.hideDone == nil then db.hideDone = true end
         if db.autoOpen == nil then db.autoOpen = true end
         if db.hideHigh == nil then db.hideHigh = true end
+        if db.hideOwned == nil then db.hideOwned = true end
         -- Folded by default: the window opens with every AH visit, so it starts as the small icon.
         if db.collapsed == nil then db.collapsed = true end
         local api = Auctionator and Auctionator.API and Auctionator.API.v1
