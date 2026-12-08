@@ -4,7 +4,7 @@
 ## Notes-frFR: Affiche la Faveur marchande que rapporte une Caisse détournée, et la réputation que rapporte une Commission d'artisan. /commissions classe celles en vente par réputation par po.
 ## Version: 0.2.0
 ## Author: Audron
-## X-License: MIT
+## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\CaisseFaveur\Media\Logo
 ## OptionalDeps: Auctionator
 ## SavedVariables: CaisseFaveurDB

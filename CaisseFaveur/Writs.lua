@@ -1,6 +1,7 @@
 -- Craftsman's Writs ("Commission d'artisan : ..."), by writ item ID:
 -- { daily quest it starts, item the quest asks for, how many }.
--- Data from Wowhead and QuestieDB, as collected by Craftman's Helper (2026-11-12).
+-- Data from Wowhead and QuestieDB, as collected by Craftman's Helper (2026-11-12,
+-- https://github.com/emsw0rth/craftmanshelper, GPL-3.0): the reason this addon is GPL-3.0 too.
 local _, ns = ...
 
 ns.WRITS = {

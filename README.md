@@ -30,6 +30,12 @@ fenêtre pour acheter les commissions les plus rentables à l'hôtel des ventes.
 |---|---|
 | `/commissions` | Ouvre ou ferme la fenêtre d'achat des commissions |
 
+## Origine
+
+Une alternative légère à [Craftman's Helper](https://github.com/emsw0rth/craftmanshelper) (emsw0rth,
+GPL-3.0) : la table des commissions (`Writs.lua`) reprend les données qu'il a rassemblées depuis
+Wowhead et QuestieDB.
+
 ## Licence
 
-MIT, voir [LICENSE](LICENSE).
+GPL-3.0, comme Craftman's Helper dont viennent les données des commissions. Voir [LICENSE](LICENSE).
