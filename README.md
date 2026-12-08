@@ -1,3 +1,5 @@
+<img src="logo.png" alt="" width="96" align="right">
+
 # Caisse Faveur
 
 Addon WoW Forever : ce que rapportent les Caisses détournées et les Commissions d'artisan, et une
