@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Caisse Faveur
-## Notes: Shows how much Trader's Favor a Waylaid Crate gives, and the reputation a Craftsman's Writ gives. /commissions lists the writs for sale by reputation per gold.
-## Notes-frFR: Affiche la Faveur marchande que rapporte une Caisse détournée, et la réputation que rapporte une Commission d'artisan. /commissions classe celles en vente par réputation par po.
-## Version: 0.2.0
+## Notes: Shows how much Trader's Favor a Waylaid Crate gives and what fills it, and the reputation a Craftsman's Writ gives. /commissions lists the writs for sale by reputation per gold, /caisses the crates by favor per gold.
+## Notes-frFR: Affiche la Faveur marchande que rapporte une Caisse détournée et ce qui la remplit, et la réputation que rapporte une Commission d'artisan. /commissions classe celles en vente par réputation par po, /caisses les caisses par faveur par po.
+## Version: 0.3.0
 ## Author: Audron
 ## X-License: GPL-3.0
 ## IconTexture: Interface\AddOns\CaisseFaveur\Media\Logo
@@ -10,5 +10,9 @@
 ## SavedVariables: CaisseFaveurDB
 
 Writs.lua
+Crates.lua
 Core.lua
+Market.lua
+Widgets.lua
 BuyWrits.lua
+BuyCrates.lua

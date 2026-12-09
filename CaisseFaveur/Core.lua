@@ -7,32 +7,13 @@ local ADDON, ns = ...
 local CURRENCY_ID = 3402
 ns.CURRENCY_ID = CURRENCY_ID
 
--- Grid from the Mamytwink guide: raw-material crates give half of processed-material ones.
--- Artisan amounts are not known yet.
+-- Grid from the Mamytwink guide, for crates missing from Crates.lua: raw-material crates give
+-- half of processed-material ones.
 local GRID = {
     apprentice = { raw = 5,  processed = 10 },
     journeyman = { raw = 10, processed = 20 },
     expert     = { raw = 15, processed = 30 },
-}
-
--- Exact amounts by item ID. "source" ones are quoted by the guide; the others follow its grid
--- from the crate's rank and material (names checked on Wowhead).
-local AMOUNTS = {
-    [248682] = 5,  -- Apprentice Herbs            (source)
-    [248683] = 5,  -- Apprentice Ore
-    [248684] = 5,  -- Apprentice Textiles
-    [248685] = 5,  -- Apprentice Curiosities
-    [248686] = 10, -- Journeyman Herbs            (source)
-    [248687] = 10, -- Journeyman Ore
-    [248688] = 10, -- Journeyman Textiles
-    [248689] = 10, -- Journeyman Curiosities
-    [248690] = 15, -- Earthly Expert Herbs        (source)
-    [248691] = 15, -- Flowering Expert Herbs
-    [248692] = 15, -- Expert Ore
-    [248693] = 15, -- Expert Textiles
-    [248703] = 10, -- Apprentice Bars             (source)
-    [248706] = 20, -- Journeyman Bars             (source)
-    [248709] = 30, -- Expert Bars                 (source)
+    artisan    = { raw = 20, processed = 40 },
 }
 
 -- Crates missing from the table: guess from the name, shown with a "~".
@@ -164,6 +145,40 @@ local function auctionPrice(itemID)
 end
 ns.AuctionPrice = auctionPrice
 
+-- Whether Auctionator saw the item at the Auction House today. Its price stays known for weeks
+-- after the last listing is gone, so a price alone doesn't mean it's for sale. True when the
+-- installed Auctionator can't tell, so that nothing is hidden by mistake. Market.lua refines it
+-- with what the searches made since show.
+function ns.AuctionSeenToday(itemID)
+    local api = Auctionator and Auctionator.API and Auctionator.API.v1
+    if not (api and api.GetAuctionAgeByItemID) then return true end
+    local ok, age = pcall(api.GetAuctionAgeByItemID, ADDON, itemID)
+    if not ok then return true end
+    return age == 0
+end
+
+-- First letter in capitals: "élixir de sagesse" -> "Élixir de sagesse". string.upper only knows
+-- ASCII, so the accented lowercase letters French starts words with are mapped by hand.
+local UPPER = {
+    ["à"] = "À", ["â"] = "Â", ["ç"] = "Ç", ["é"] = "É", ["è"] = "È", ["ê"] = "Ê", ["ë"] = "Ë",
+    ["î"] = "Î", ["ï"] = "Ï", ["ô"] = "Ô", ["ù"] = "Ù", ["û"] = "Û", ["œ"] = "Œ",
+}
+function ns.Capitalize(text)
+    if type(text) ~= "string" or text == "" then return text end
+    if text:byte(1) < 128 then return text:sub(1, 1):upper() .. text:sub(2) end
+    local first = text:match("^[\192-\255][\128-\191]*")
+    return (first and UPPER[first] or first or "") .. text:sub(#(first or "") + 1)
+end
+
+-- Text for comparing names: lowercase, accented capitals included, and one kind of apostrophe.
+local LOWER = {}
+for lower, upper in pairs(UPPER) do LOWER[upper] = lower end
+function ns.Normalize(text)
+    if type(text) ~= "string" then return "" end
+    text = text:gsub("’", "'"):lower()
+    return (text:gsub("[\192-\255][\128-\191]*", LOWER))
+end
+
 local CoinText = (C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString) or GetCoinTextureString
 ns.CoinText = CoinText
 
@@ -176,8 +191,38 @@ local function itemName(itemID)
     return "objet " .. itemID
 end
 
+-- What fills a known crate: one line per bundle, the cheapest at the AH in green, with how many
+-- of it are in the bags when some are.
+local function addFillLines(tooltip, crate, crateID)
+    local GetCount = (C_Item and C_Item.GetItemCount) or GetItemCount
+    local best, fillCost = ns.CrateBestFill(crate)
+    tooltip:AddLine("Remplissage (un au choix)", 1, 0.82, 0)
+    for i, fill in ipairs(crate.fills) do
+        local id, count = fill[1], fill[2]
+        local have = GetCount(id) or 0
+        local left = ("  %d × %s"):format(count, itemName(id))
+        if have > 0 then left = left .. (" |cff%s(%d en sac)|r"):format(have >= count and "20ff20" or "a0a0a0", have) end
+        local unit = auctionPrice(id)
+        local right = unit and CoinText(unit * count) or "|cff808080pas de prix|r"
+        local r, g, b = 1, 1, 1
+        if i == best then r, g, b = 0.13, 1, 0.13 end
+        tooltip:AddDoubleLine(left, right, r, g, b, 1, 1, 1)
+    end
+    -- Favor per gold with the cheapest fill: for a crate already owned, the fill alone; to compare
+    -- with the Caisses tab, the crate bought too.
+    if fillCost then
+        local cratePrice = crateID and auctionPrice(crateID)
+        local right = ("|cff20ff20%.1f|r remplissage seul"):format(crate.favor / math.max(fillCost, 1) * 10000)
+        if cratePrice then
+            right = right .. ("  ·  %.1f avec la caisse"):format(crate.favor / ((fillCost + cratePrice) / 10000))
+        end
+        tooltip:AddDoubleLine("Faveur/po", right, 1, 0.82, 0, 1, 1, 1)
+    end
+end
+
 local function addFavorLine(tooltip, itemID)
-    local amount, guessed = AMOUNTS[itemID], false
+    local crate = ns.CRATES[itemID]
+    local amount, guessed = crate and crate.favor, false
     if not amount then
         local name = (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(itemID))
             or GetItemInfo(itemID)
@@ -189,6 +234,7 @@ local function addFavorLine(tooltip, itemID)
 
     local name, icon = currencyLabel()
     tooltip:AddDoubleLine(name, (guessed and "~" or "") .. amount .. icon, 1, 0.82, 0, 1, 1, 1)
+    if crate then addFillLines(tooltip, crate, itemID) end
     return true
 end
 
