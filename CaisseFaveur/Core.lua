@@ -1,6 +1,7 @@
 -- Caisse Faveur: adds to a Waylaid Crate's tooltip ("Caisse détournée") the Trader's Favor
--- ("Faveur marchande", currency 3402) it gives once sealed and turned in, and to a Craftsman's
--- Writ's tooltip ("Commission d'artisan") the reputation its quest gives.
+-- ("Faveur marchande", currency 3402) it gives once sealed and turned in, the same to a sealed
+-- crate's, and to a Craftsman's Writ's tooltip ("Commission d'artisan") the reputation its quest
+-- gives.
 
 local ADDON, ns = ...
 
@@ -238,6 +239,23 @@ local function addFavorLine(tooltip, itemID)
     return true
 end
 
+-- Sealed crate: the favor it gives once turned in, learned in game (Sealed.lua), else the range
+-- of its rank with a "~".
+local function addSealedLine(tooltip, itemID)
+    local favor, low, high = ns.SealedFavor(itemID)
+    if favor == nil then return false end
+    local name, icon = currencyLabel()
+    if favor then
+        tooltip:AddDoubleLine(name, favor .. icon, 1, 0.82, 0, 1, 1, 1)
+    else
+        local text = not low and "?" or low == high and ("~" .. low) or ("~" .. low .. "-" .. high)
+        tooltip:AddDoubleLine(name, text .. icon, 1, 0.82, 0, 1, 1, 1)
+        tooltip:AddLine("Montant exact connu après le remplissage ou la remise d'une caisse de ce type.",
+            0.5, 0.5, 0.5, true)
+    end
+    return true
+end
+
 local function addWritLines(tooltip, itemID)
     local rep = writReputation(itemID)
     if not rep then return false end
@@ -277,7 +295,7 @@ end
 
 local function addLine(tooltip, itemID)
     if type(itemID) ~= "number" or isSecret(itemID) then return end
-    if addWritLines(tooltip, itemID) or addFavorLine(tooltip, itemID) then
+    if addWritLines(tooltip, itemID) or addSealedLine(tooltip, itemID) or addFavorLine(tooltip, itemID) then
         tooltip:Show()
     end
 end

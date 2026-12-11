@@ -9,6 +9,9 @@ fenêtre pour acheter les commissions les plus rentables à l'hôtel des ventes.
 
 - **Caisse détournée** : l'infobulle affiche la Faveur marchande qu'elle rapporte une fois scellée
   et rendue, ce qui la remplit, et la faveur par pièce d'or.
+- **Caisse scellée** : l'infobulle affiche la Faveur marchande qu'elle rapporte. L'addon l'apprend
+  la première fois qu'il voit une caisse de ce type remplie ou rendue. Avant ça, il affiche la
+  fourchette du rang (par exemple ~5-10 pour une caisse d'apprenti).
 - **Commission d'artisan** : l'infobulle affiche la réputation que donne sa quête.
 - **Acheter des commissions** : toutes les commissions en vente, avec leur prix (la commission
   plus les objets que sa quête demande) et la réputation par pièce d'or. Filtres par rang, par
