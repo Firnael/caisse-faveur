@@ -244,8 +244,7 @@ for i = 1, VISIBLE_ROWS do
         local e = self.entry
         if not e then return end
         if IsModifiedClick("CHATLINK") then
-            local _, link = GetItemInfo(e.crateID)
-            if link then ChatEdit_InsertLink(link) end
+            ns.LinkInChat(e.crateID)
             return
         end
         search({ e.crateID, e.fill and e.fill[1] })
@@ -299,8 +298,7 @@ function Refresh()
         local e = list[offset + i]
         row.entry = e
         if e then
-            row.icon:SetTexture(C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(e.crateID)
-                or GetItemIcon(e.crateID))
+            row.icon:SetTexture(ns.ItemIcon(e.crateID))
             row.icon:SetDesaturated(e.tooHigh)
             local name = shortName(e.crateID) or "…"
             local rank = e.crate.rank

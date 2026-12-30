@@ -517,8 +517,7 @@ for i = 1, VISIBLE_ROWS do
         local e = self.entry
         if not e then return end
         if IsModifiedClick("CHATLINK") then
-            local _, link = GetItemInfo(e.writID)
-            if link then ChatEdit_InsertLink(link) end
+            ns.LinkInChat(e.writID)
             return
         end
         -- Search the writ and the item its quest asks for, in Auctionator's Shopping tab.
@@ -587,8 +586,7 @@ function Refresh()
         local e = list[offset + i]
         row.entry = e
         if e then
-            row.icon:SetTexture(C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(e.writID)
-                or GetItemIcon(e.writID))
+            row.icon:SetTexture(ns.ItemIcon(e.writID))
             row.icon:SetDesaturated(e.done)
             local name = writName(e.writID)
             row.name:SetText(e.done and ("|cff808080" .. name .. "|r") or name)

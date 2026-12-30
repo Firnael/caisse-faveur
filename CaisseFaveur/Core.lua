@@ -8,6 +8,22 @@ local ADDON, ns = ...
 local CURRENCY_ID = 3402
 ns.CURRENCY_ID = CURRENCY_ID
 
+-- WoW Forever has no global GetItemInfo, only the C_Item one. Same precaution for the icon and
+-- the chat link.
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or GetItemInfo
+local GetIcon = (C_Item and C_Item.GetItemIconByID) or GetItemIcon
+local InsertLink = (ChatFrameUtil and ChatFrameUtil.InsertLink) or ChatEdit_InsertLink
+
+function ns.ItemIcon(itemID)
+    return GetIcon and GetIcon(itemID) or 134400 -- question mark
+end
+
+-- Puts the item's link in the open chat box, if the item is cached.
+function ns.LinkInChat(itemID)
+    local _, link = GetItemInfo(itemID)
+    if link and InsertLink then InsertLink(link) end
+end
+
 -- Grid from the Mamytwink guide, for crates missing from Crates.lua: raw-material crates give
 -- half of processed-material ones.
 local GRID = {
